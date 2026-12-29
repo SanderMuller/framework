@@ -6,6 +6,7 @@ use BadMethodCallException;
 use Carbon\Carbon;
 use Closure;
 use DateTime;
+use ErrorException;
 use Illuminate\Contracts\Database\Query\ConditionExpression;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
@@ -26,9 +27,11 @@ use Illuminate\Pagination\AbstractPaginator as Paginator;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 use Illuminate\Tests\Database\Fixtures\Enums\Bar;
 use InvalidArgumentException;
 use Mockery as m;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
@@ -613,6 +616,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereDate('result->created_at', new Raw('NOW()'));
         $this->assertSame('select * from "users" where ("result"->>\'created_at\')::date = NOW()', $builder->toSql());
+
+        $builder = $this->getPostgresBuilder();
+        $builder->select('*')->from('users')->whereDate(new Raw('COALESCE(created_at, updated_at)'), new Raw('NOW()'));
+        $this->assertSame('select * from "users" where COALESCE(created_at, updated_at)::date = NOW()', $builder->toSql());
+
+        $builder = $this->getPostgresBuilder();
+        $builder->select('*')->from('users')->whereDate(Str::of('result->created_at'), new Raw('NOW()'));
+        $this->assertSame('select * from "users" where ("result"->>\'created_at\')::date = NOW()', $builder->toSql());
     }
 
     public function testWhereDayPostgres()
@@ -648,6 +659,16 @@ class DatabaseQueryBuilderTest extends TestCase
 
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereTime('result->created_at', '>=', '22:00');
+        $this->assertSame('select * from "users" where ("result"->>\'created_at\')::time >= ?', $builder->toSql());
+        $this->assertEquals([0 => '22:00'], $builder->getBindings());
+
+        $builder = $this->getPostgresBuilder();
+        $builder->select('*')->from('users')->whereTime(new Raw('COALESCE(created_at, updated_at)'), '>=', '22:00');
+        $this->assertSame('select * from "users" where COALESCE(created_at, updated_at)::time >= ?', $builder->toSql());
+        $this->assertEquals([0 => '22:00'], $builder->getBindings());
+
+        $builder = $this->getPostgresBuilder();
+        $builder->select('*')->from('users')->whereTime(Str::of('result->created_at'), '>=', '22:00');
         $this->assertSame('select * from "users" where ("result"->>\'created_at\')::time >= ?', $builder->toSql());
         $this->assertEquals([0 => '22:00'], $builder->getBindings());
     }
@@ -3166,6 +3187,68 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'foo', 1 => 'bar'], $builder->getBindings());
     }
 
+    public function testWhereWithNamedValueAndNoOperator()
+    {
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('email', value: 'foo');
+        $this->assertSame('select * from "users" where "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('email', null, 'foo');
+        $this->assertSame('select * from "users" where "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('id', 1)->orWhere('email', value: 'foo');
+        $this->assertSame('select * from "users" where "id" = ? or "email" = ?', $builder->toSql());
+        $this->assertEquals([1, 'foo'], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereNot('email', value: 'foo');
+        $this->assertSame('select * from "users" where not "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('email', value: null);
+        $this->assertSame('select * from "users" where "email" is null', $builder->toSql());
+        $this->assertEquals([], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('email', null, null);
+        $this->assertSame('select * from "users" where "email" is null', $builder->toSql());
+        $this->assertEquals([], $builder->getBindings());
+
+        $builder = new EloquentBuilder($this->getBuilder());
+        $builder->select('*')->from('users')->where('email', value: 'foo');
+        $this->assertSame('select * from "users" where "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+    }
+
+    public function testHavingWithNamedValueAndNoOperator()
+    {
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->groupBy('email')->having('email', value: 'foo');
+        $this->assertSame('select * from "users" group by "email" having "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->groupBy('email')->having('email', null, 'foo');
+        $this->assertSame('select * from "users" group by "email" having "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+    }
+
+    public function testWhereColumnWithNamedSecondAndNoOperator()
+    {
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereColumn('first_name', second: 'last_name');
+        $this->assertSame('select * from "users" where "first_name" = "last_name"', $builder->toSql());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereColumn('first_name', null, 'last_name');
+        $this->assertSame('select * from "users" where "first_name" = "last_name"', $builder->toSql());
+    }
+
     public function testWhereNot()
     {
         $builder = $this->getBuilder();
@@ -3188,6 +3271,60 @@ class DatabaseQueryBuilderTest extends TestCase
         });
         $this->assertSame('select * from "users" where "name" = ? or not ("email" = ?)', $builder->toSql());
         $this->assertEquals([0 => 'bar', 1 => 'foo'], $builder->getBindings());
+    }
+
+    #[DataProvider('operatorLikeValuesProvider')]
+    public function testShortFormWhereHelpersTreatSecondArgumentAsValue($value)
+    {
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereNot('email', $value);
+        $this->assertSame('select * from "users" where not "email" = ?', $builder->toSql());
+        $this->assertEquals([$value], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('id', 1)->orWhereNot('email', $value);
+        $this->assertSame('select * from "users" where "id" = ? or not "email" = ?', $builder->toSql());
+        $this->assertEquals([1, $value], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('id', 1)->orWhereAll(['name', 'email'], $value);
+        $this->assertSame('select * from "users" where "id" = ? or ("name" = ? and "email" = ?)', $builder->toSql());
+        $this->assertEquals([1, $value, $value], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('id', 1)->orWhereAny(['name', 'email'], $value);
+        $this->assertSame('select * from "users" where "id" = ? or ("name" = ? or "email" = ?)', $builder->toSql());
+        $this->assertEquals([1, $value, $value], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereNone(['name', 'email'], $value);
+        $this->assertSame('select * from "users" where not ("name" = ? or "email" = ?)', $builder->toSql());
+        $this->assertEquals([$value, $value], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('id', 1)->orWhereNone(['name', 'email'], $value);
+        $this->assertSame('select * from "users" where "id" = ? or not ("name" = ? or "email" = ?)', $builder->toSql());
+        $this->assertEquals([1, $value, $value], $builder->getBindings());
+    }
+
+    public static function operatorLikeValuesProvider(): array
+    {
+        return [
+            '<>' => ['<>'],
+            '!=' => ['!='],
+            '=' => ['='],
+            '<=>' => ['<=>'],
+            '>' => ['>'],
+            'like' => ['like'],
+        ];
+    }
+
+    public function testShortFormWhereNotTreatsNullAsValue()
+    {
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereNot('email', null);
+        $this->assertSame('select * from "users" where not "email" is null', $builder->toSql());
+        $this->assertEquals([], $builder->getBindings());
     }
 
     public function testIncrementManyArgumentValidation1()
@@ -5214,6 +5351,36 @@ SQL;
         $this->assertEquals($expectedWithJsonEscaped, $builder->toSql());
     }
 
+    public function testPostgresJsonPathEscaping()
+    {
+        $builder = $this->getPostgresBuilder();
+        $builder->select("json->'))#");
+        $this->assertSame('select "json"->>\'\'\'))#\'', $builder->toSql());
+
+        $builder = $this->getPostgresBuilder();
+        $builder->select('*')->from('users')->where("json->'))#", '=', 1);
+        $this->assertSame('select * from "users" where "json"->>\'\'\'))#\' = ?', $builder->toSql());
+
+        $builder = $this->getPostgresBuilder();
+        $builder->select('*')->from('users')->orderBy("json->'))#");
+        $this->assertSame('select * from "users" order by "json"->>\'\'\'))#\' asc', $builder->toSql());
+
+        $builder = $this->getPostgresBuilder();
+        $builder->select('*')->from('users')->whereJsonLength("json->'))#", 1);
+        $this->assertSame('select * from "users" where jsonb_array_length(("json"->\'\'\'))#\')::jsonb) = ?', $builder->toSql());
+    }
+
+    public function testPostgresUpdateJsonPathEscaping()
+    {
+        // The update path delimits its attributes with double quotes, but the
+        // resulting path is still nested within a single quoted string literal,
+        // so single quotes must be escaped there as well...
+        $builder = $this->getPostgresBuilder();
+        $builder->getConnection()->shouldReceive('update')
+            ->with('update "users" set "options" = jsonb_set("options"::jsonb, \'{"\'\'))#"}\', ?)', ['"John"']);
+        $builder->from('users')->update(["options->'))#" => 'John']);
+    }
+
     public function testMySqlWrappingJson()
     {
         $builder = $this->getMySqlBuilder();
@@ -6145,6 +6312,40 @@ SQL;
         ]), $result);
     }
 
+    public function testCursorPaginateWrapsOrderColumnsContainingParentheses()
+    {
+        $perPage = 16;
+        $columns = ['*'];
+        $cursorName = 'cursor-name';
+        $column = 'id) or 1=1 or (id';
+        $cursor = new Cursor([$column => 'bar', 'id' => 'foo']);
+        $builder = $this->getMockQueryBuilder();
+        $builder->from('foobar')->orderBy($column)->orderBy('id');
+        $builder->expects('newQuery')->andReturnUsing(function () use ($builder) {
+            return new Builder($builder->connection, $builder->grammar, $builder->processor);
+        });
+
+        $path = 'http://foo.bar?cursor='.$cursor->encode();
+
+        $results = collect([['id' => 1], ['id' => 2]]);
+
+        $builder->expects('get')->andReturnUsing(function () use ($builder, $results) {
+            $this->assertSame(
+                'select * from "foobar" where ("id) or 1=1 or (id" > ? or ("id) or 1=1 or (id" = ? and ("id" > ?))) order by "id) or 1=1 or (id" asc, "id" asc limit 17',
+                $builder->toSql()
+            );
+            $this->assertEquals(['bar', 'bar', 'foo'], $builder->bindings['where']);
+
+            return $results;
+        });
+
+        Paginator::currentPathResolver(function () use ($path) {
+            return $path;
+        });
+
+        $builder->cursorPaginate($perPage, $columns, $cursorName, $cursor);
+    }
+
     public function testCursorPaginateWithDefaultArguments()
     {
         $perPage = 15;
@@ -6791,6 +6992,14 @@ SQL;
         $builder->select('*')->from('orders')->whereRowValues(['last_update'], '<', [1, 2]);
     }
 
+    public function testWhereRowValuesInvalidOperator()
+    {
+        $this->expectExceptionObject(new InvalidArgumentException('Invalid operator passed to whereRowValues method.'));
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('orders')->whereRowValues(['last_update', 'order_number'], '< (1, 2) or 1=1 or (1, 2) <', [1, 2]);
+    }
+
     public function testWhereJsonContainsMySql()
     {
         $builder = $this->getMySqlBuilder();
@@ -7187,6 +7396,31 @@ SQL;
         $eloquentBuilder = new EloquentBuilder($this->getBuilder());
         $builder->from($eloquentBuilder->from('users'), 'u');
         $this->assertSame('select * from (select * from "users") as "u"', $builder->toSql());
+    }
+
+    public function testFromSubWithoutAlias()
+    {
+        $errorReporting = error_reporting(E_ALL);
+
+        set_error_handler(function ($level, $message, $file = '', $line = 0) {
+            throw new ErrorException($message, 0, $level, $file, $line);
+        });
+
+        try {
+            $builder = $this->getBuilder();
+            $builder->selectRaw('1')->from(function ($query) {
+                $query->selectRaw('1 as a');
+            });
+            $this->assertSame('select 1 from (select 1 as a) as ""', $builder->toSql());
+
+            $builder = $this->getMySqlBuilder();
+            $builder->selectRaw('1')->from($this->getMySqlBuilder()->selectRaw('1 as a'));
+            $this->assertSame('select 1 from (select 1 as a) as ``', $builder->toSql());
+        } finally {
+            restore_error_handler();
+
+            error_reporting($errorReporting);
+        }
     }
 
     public function testFromSub()

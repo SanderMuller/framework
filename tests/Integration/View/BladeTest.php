@@ -6,9 +6,14 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\Component;
+use Illuminate\View\ComponentAttributeBag;
+use Illuminate\View\DynamicComponent;
+use Illuminate\View\ViewException;
+use InvalidArgumentException;
 use Mockery;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use ReflectionProperty;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
 
@@ -30,6 +35,53 @@ class BladeTest extends TestCase
     public function test_rendering_blade_string()
     {
         $this->assertSame('Hello Taylor', Blade::render('Hello {{ $name }}', ['name' => 'Taylor']));
+    }
+
+    public function test_class_directive_escapes_attribute_value()
+    {
+        $html = Blade::render('<div @class(["bg-$theme-500" => true, "font-bold"])></div>', [
+            'theme' => '"><script>alert(1)</script>',
+        ]);
+
+        $this->assertSame('<div class="bg-&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;-500 font-bold"></div>', $html);
+    }
+
+    public function test_class_directive_does_not_double_encode_escaped_values()
+    {
+        $html = Blade::render('<div @class([e($theme)])></div>', ['theme' => 'a&b']);
+
+        $this->assertSame('<div class="a&amp;b"></div>', $html);
+    }
+
+    public function test_style_directive_escapes_attribute_value()
+    {
+        $html = Blade::render('<div @style(["background-color: $color"])></div>', [
+            'color' => '"><script>alert(1)</script>',
+        ]);
+
+        $this->assertSame('<div style="background-color: &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;;"></div>', $html);
+    }
+
+    public function test_style_directive_keeps_quoted_values_inside_attribute()
+    {
+        $html = Blade::render(<<<'BLADE'
+<div @style(['font-family: "Fira Code", monospace'])></div>
+BLADE);
+
+        $this->assertSame('<div style="font-family: &quot;Fira Code&quot;, monospace;"></div>', $html);
+    }
+
+    public function test_method_directive_escapes_attribute_value()
+    {
+        $this->assertSame(
+            '<input type="hidden" name="_method" value="PUT">',
+            Blade::render('@method("PUT")')
+        );
+
+        $this->assertSame(
+            '<input type="hidden" name="_method" value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;">',
+            Blade::render('@method($method)', ['method' => '"><script>alert(1)</script>'])
+        );
     }
 
     public function test_rendering_blade_long_maxpathlen_string()
@@ -209,6 +261,69 @@ class BladeTest extends TestCase
 </div>', trim($content));
     }
 
+    public function test_dynamic_component_slot_attributes_are_not_compiled_as_blade()
+    {
+        $payload = '{{ 7191 * 2 }}';
+
+        $static = Blade::render('<x-input-with-slot>
+    <x-slot:input :data-x="$payload">Test</x-slot:input>
+</x-input-with-slot>', ['payload' => $payload]);
+
+        $dynamic = Blade::render('<x-dynamic-component component="input-with-slot">
+    <x-slot:input :data-x="$payload">Test</x-slot:input>
+</x-dynamic-component>', ['payload' => $payload]);
+
+        $this->assertStringContainsString('data-x="{{ 7191 * 2 }}"', $static);
+        $this->assertStringNotContainsString('14382', $dynamic);
+        $this->assertSame(trim($static), trim($dynamic));
+    }
+
+    public function test_dynamic_component_renders_bound_attributes_like_class_component_tag()
+    {
+        Blade::component('attributes-hello', AttributesHelloComponent::class);
+        (new ReflectionProperty(DynamicComponent::class, 'compiler'))->setValue(null, null);
+
+        $data = [
+            'name' => 'Taylor & Co',
+            'title' => '"Quotes" & <tags>',
+            'bag' => new ComponentAttributeBag(['class' => 'a&amp;b']),
+        ];
+
+        foreach ([':title="$title"', 'title="{{ $title }}"', ':class="$title" :attributes="$bag"'] as $attributes) {
+            $static = Blade::render('<x-attributes-hello :name="$name" '.$attributes.' />', $data);
+            $dynamic = Blade::render('<x-dynamic-component component="attributes-hello" :name="$name" '.$attributes.' />', $data);
+
+            $this->assertSame(trim($static), trim($dynamic));
+        }
+
+        $this->assertSame(
+            '<div title="&quot;Quotes&quot; &amp; &lt;tags&gt;">Hello Taylor &amp; Co</div>',
+            trim(Blade::render('<x-dynamic-component component="attributes-hello" :name="$name" :title="$title" />', $data))
+        );
+    }
+
+    public function test_dynamic_component_names_are_not_compiled_as_blade()
+    {
+        $cases = [
+            ['<x-dynamic-component :component="$payload" />', 'mail::a{{ 7191 * 2 }}'],
+            ['<x-dynamic-component component="link" href="#"><x-slot :name="$payload">inner</x-slot></x-dynamic-component>', 'h"><?php echo 7191 * 2; ?>'],
+            ['<x-dynamic-component component="link" :attributes="new \Illuminate\View\ComponentAttributeBag([\'href\' => \'#\', $payload => 1])" />', "y'])?><?=7191*2?><?php if(0):?>"],
+        ];
+
+        foreach ($cases as [$template, $payload]) {
+            ob_start();
+
+            try {
+                Blade::render($template, ['payload' => $payload]);
+                $this->fail('Expected the invalid name to be rejected.');
+            } catch (ViewException $e) {
+                $this->assertInstanceOf(InvalidArgumentException::class, $e->getPrevious());
+            } finally {
+                $this->assertStringNotContainsString('14382', ob_get_clean());
+            }
+        }
+    }
+
     public function test_no_name_passed_to_slot_uses_default_name()
     {
         $content = Blade::render('<x-link href="#"><x-slot>default slot</x-slot></x-link>');
@@ -279,5 +394,17 @@ class HelloComponent extends Component
     public function render()
     {
         return 'Hello {{ $name }}';
+    }
+}
+
+class AttributesHelloComponent extends Component
+{
+    public function __construct(public string $name)
+    {
+    }
+
+    public function render()
+    {
+        return '<div {{ $attributes }}>Hello {{ $name }}</div>';
     }
 }

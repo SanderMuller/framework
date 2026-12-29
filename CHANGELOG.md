@@ -1,6 +1,215 @@
 # Release Notes for 12.x
 
-## [Unreleased](https://github.com/laravel/framework/compare/v12.56.0...12.x)
+## [Unreleased](https://github.com/laravel/framework/compare/v12.78.0...12.x)
+
+## [v12.78.0](https://github.com/laravel/framework/compare/v12.77.0...v12.78.0) - 2026-12-22
+
+* [12.x] Ignore the laravel/pint security advisory in Composer audit by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62940
+* [12.x] Only match the query string in except and CORS path patterns when the pattern has one by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62939
+* [12.x] Compare dates against wildcard fields as field values by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62929
+* [12.x] Speed up Rule::forEach wildcard expansion on large arrays by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62907
+* [12.x] Read signed URL `expires` from each raw query parameter by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62811
+* [12.x] Group cached values in in_array validation by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62933
+* [12.x] Backport DatabaseMigrationRefreshCommandTest by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62995
+* [12.x] Sorting file serve URIs by [@finagin](https://github.com/finagin) in https://github.com/laravel/framework/pull/63000
+* [12.x] Collapse leading slashes in URL::current() by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/63069
+* [12.x] Escape `@class`, `@style` and `@method` attribute values by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/63092
+* [12.x] Escape action text in notification mail subcopy by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/63090
+* [12.x] Report Cloud exceptions through every resolved exception handler by [@sbourouis](https://github.com/sbourouis) in https://github.com/laravel/framework/pull/63081
+* [12.x] Fix file validation bypass with non-empty input field collisions by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62713
+
+## [v12.77.0](https://github.com/laravel/framework/compare/v12.76.0...v12.77.0) - 2026-12-10
+
+* [12.x] Fix exclude rules for array keys containing dots or asterisks by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62859
+* Optimize Collection unique() strict mode for string-only collections by [@jmarble](https://github.com/jmarble) in https://github.com/laravel/framework/pull/57501
+* [12.x] Backport short-form where operator fix  by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62883
+
+## [v12.76.0](https://github.com/laravel/framework/compare/v12.73.0...v12.76.0) - 2026-12-08
+
+* [12.x] Rebuild redirect target from parsed components in `enforceSameOrigin()` by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62802
+* [12.x] Ignore invalid X-Forwarded-Prefix values from trusted proxies by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62810
+* [12.x] Replace validation message placeholders in a single pass by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62763
+* [12.x] adjust update-changelog.yml version by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62739
+
+## [v12.73.0](https://github.com/laravel/framework/compare/v12.72.0...v12.73.0) - 2026-11-17
+
+* [12.x] Fix not_regex passing when the pattern match fails by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62428
+* [12.x] Compare fluent database rule `where()` values literally by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62426
+* [12.x] Use possessive quantifiers in decimal validation rule by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62421
+* [12.x] Fix XSS in debug page's "copy request URL" by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62418
+* [12.x] Fix EncodedParameter being encoded again in numeric query parameters by [@ghabriel25](https://github.com/ghabriel25) in https://github.com/laravel/framework/pull/62417
+* [12.x] Prevent array `expires` parameters from bypassing signed URL expiration by [@GrahamCampbell](https://github.com/GrahamCampbell) in https://github.com/laravel/framework/pull/62411
+* [12.x] Fix `Arr::forget()` removing the wrong element by [@GrahamCampbell](https://github.com/GrahamCampbell) in https://github.com/laravel/framework/pull/62410
+* [12.x] Fix wildcard validation rules skipping empty array keys by [@GrahamCampbell](https://github.com/GrahamCampbell) in https://github.com/laravel/framework/pull/62409
+* [12.x] Compare integers and booleans as strings in the database presence verifier by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62448
+* [12.x] Keep every where on the same column in exists and unique rules by [@raghavji2050](https://github.com/raghavji2050) in https://github.com/laravel/framework/pull/62463
+* [12.x] Render bound attributes of dynamic class components like the component tag by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62456
+* [12.x] Ignore extension-owned tables when dropping all tables on PostgreSQL by [@raghavji2050](https://github.com/raghavji2050) in https://github.com/laravel/framework/pull/62477
+* [12.x] Keep every condition on the same column in string exists and unique rules by [@raghavji2050](https://github.com/raghavji2050) in https://github.com/laravel/framework/pull/62476
+* [12.x] Validate dynamic component, slot, and attribute names by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62454
+* [12.x] Fix deprecation when calling from() with a subquery and no alias by [@raghavji2050](https://github.com/raghavji2050) in https://github.com/laravel/framework/pull/62482
+* [12.x] Add JsonSchema::rules() to derive validation rules from a schema by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62501
+* [12.x] Fix Eloquent mass-assignment guard bypass via mutator attribute-name normalization mismatch by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62499
+* [12.x] Prevent DoS in `Illuminate\JsonSchema\Deserializer` by bounding `$ref` chain depth by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62498
+* [12.x] Splitter workflow by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/framework/pull/62507
+* [12.x] Disconnect database connections when the test environment is torn down by [@raghavji2050](https://github.com/raghavji2050) in https://github.com/laravel/framework/pull/62494
+* [12.x] Log dropped Cloud events to stderr by [@jradtilbrook](https://github.com/jradtilbrook) in https://github.com/laravel/framework/pull/62493
+* [12.x] Check Forge and Vapor environment variables instead of just `Host` values by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62484
+* [12.x] Preserve relation constraints when resolving attributes during noConstraints by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62483
+* [12.x] Fix XSS in component attributes by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62503
+* [12.x] Updated split/release workflows by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/framework/pull/62513
+* [12.x] Fix file validation bypass with empty input field collisions by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62504
+
+## [v12.72.0](https://github.com/laravel/framework/compare/v12.70.2...v12.72.0) - 2026-11-10
+
+* [12.x] Fallback retrieving `expires` query string from `QUERY_STRING` header by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62349
+* [12.x] Return each event's own expression and timezone from `schedule:list --json` by [@xiCO2k](https://github.com/xiCO2k) in https://github.com/laravel/framework/pull/62358
+* [12.x] Enforce valid email address comply with RFC 5321 by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62347
+* [12.x] Fix temporary signed URL expiration bypass via numeric query-fragment parameter smuggling by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62401
+* [12.x] Fix nested sometimes validation rules are skipped when the value is `__missing__` by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62402
+* [12.x] Allows to retrieves `expires` from `$_SERVER['VAPOR_RAW_QUERY_STRING']` by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62391
+
+## [v12.70.2](https://github.com/laravel/framework/compare/v12.70.1...v12.70.2) - 2026-10-27
+
+* [12.x] Cloud exceptions by [@timacdonald](https://github.com/timacdonald) in https://github.com/laravel/framework/pull/61934
+* [12.x] Cloud exceptions improvements by [@timacdonald](https://github.com/timacdonald) in https://github.com/laravel/framework/pull/62186
+
+## [v12.70.1](https://github.com/laravel/framework/compare/v12.70.0...v12.70.1) - 2026-10-21
+
+* [12.x] Prevent escaping from bypassing protection by [@valorin](https://github.com/valorin) in https://github.com/laravel/framework/pull/62027
+
+## [v12.70.0](https://github.com/laravel/framework/compare/v12.69.3...v12.70.0) - 2026-10-13
+
+* [12.x] Address query issues by [@taylorotwell](https://github.com/taylorotwell) in https://github.com/laravel/framework/pull/61838
+* [12.x] Backport EncodedParameter from #61610 by [@mahdyaralipor](https://github.com/mahdyaralipor) in https://github.com/laravel/framework/pull/61871
+* [12.x] Generate different cache file based on configured `$echoFormat` by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/61822
+
+## [v12.69.3](https://github.com/laravel/framework/compare/v12.69.2...v12.69.3) - 2026-09-29
+
+* [12.x] Make the worker timed out exit code reachable by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/61623
+* [12.x] Support named S3 credential providers and Cloud IAM disks by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/61757
+
+## [v12.69.2](https://github.com/laravel/framework/compare/v12.69.1...v12.69.2) - 2026-09-08
+
+* [12.x] Default memoryExceededExitCode for Cloud by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/61432
+* Wrap the closure return type in `withFreshQueryLog()` by [@SanderMuller](https://github.com/SanderMuller) in https://github.com/laravel/framework/pull/61458
+* Wrap the autocompleter callback return type in `askWithCompletion()` by [@SanderMuller](https://github.com/SanderMuller) in https://github.com/laravel/framework/pull/61487
+
+## [v12.69.1](https://github.com/laravel/framework/compare/v12.69.0...v12.69.1) - 2026-09-01
+
+* [12.x] Fix TypeError in userFromRecaller() when the recaller matches no user by [@lazerg](https://github.com/lazerg) in https://github.com/laravel/framework/pull/61397
+
+## [v12.69.0](https://github.com/laravel/framework/compare/v12.68.0...v12.69.0) - 2026-09-01
+
+* [12.x] Disable html by default on Laravel exception page tooltip by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/61381
+* [12.x] Ensure password hash matches stored cookie before authenticating the user by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/61386
+
+## [v12.68.0](https://github.com/laravel/framework/compare/v12.67.0...v12.68.0) - 2026-08-25
+
+* Fix resource loading by [@taylorotwell](https://github.com/taylorotwell) in https://github.com/laravel/framework/pull/61323
+
+## [v12.67.0](https://github.com/laravel/framework/compare/v12.66.0...v12.67.0) - 2026-08-18
+
+* [12.x] Stricten `upload` to be fetch only from request's query string for temporary upload urls by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/61145
+* [12.x] Improves `in` validation rule from getting bypass via loose comparison by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/61146
+* [12.x] Retry timed-out cloud agent long-polls by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/61178
+* [12.x] Escape single quotes in Postgres JSON path attributes by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/61192
+* [12.x] Promote nested data to top-level managed queue event by [@timacdonald](https://github.com/timacdonald) in https://github.com/laravel/framework/pull/61225
+* [12.x] Backport #60908: Avoid quadratic wildcard rule expansion by [@OutlawPlz](https://github.com/OutlawPlz) in https://github.com/laravel/framework/pull/61232
+
+## [v12.66.0](https://github.com/laravel/framework/compare/v12.65.0...v12.66.0) - 2026-08-11
+
+* [12.x] Isolate cloud agent requests from global HTTP client configuration by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/61068
+* [12.x] Configure a socket timeout for the Cloud log driver by [@jessarcher](https://github.com/jessarcher) in https://github.com/laravel/framework/pull/61082
+* [12.x] ColumnDefinition::unsigned takes a parameter, which should be documented by [@afk11](https://github.com/afk11) in https://github.com/laravel/framework/pull/61123
+
+## [v12.65.0](https://github.com/laravel/framework/compare/v12.64.0...v12.65.0) - 2026-08-05
+
+* [12.x] Prevent fatal errors when logging deprecations fails by [@GrahamCampbell](https://github.com/GrahamCampbell) in https://github.com/laravel/framework/pull/60907
+* [12.x] Fix Factory::insert() with a count of zero by [@alies-dev](https://github.com/alies-dev) in https://github.com/laravel/framework/pull/60911
+* [12.x] Fix schedule:list timezone conversion for range, step, and wildcard cron expressions by [@xiCO2k](https://github.com/xiCO2k) in https://github.com/laravel/framework/pull/60913
+* [12.x] Fix getMigrationBatches return type annotation by [@wouterj](https://github.com/wouterj) in https://github.com/laravel/framework/pull/60973
+
+## [v12.64.0](https://github.com/laravel/framework/compare/v12.63.0...v12.64.0) - 2026-07-14
+
+* [12.x] Enum as queue overlap key by [@finagin](https://github.com/finagin) in https://github.com/laravel/framework/pull/60722
+* [12.x] Add capitalize parameter to Stringable::initials() by [@irabbi360](https://github.com/irabbi360) in https://github.com/laravel/framework/pull/60741
+
+## [v12.63.0](https://github.com/laravel/framework/compare/v12.62.0...v12.63.0) - 2026-07-07
+
+* [12.x] Add new error messages for detecting lost connections by [@mfn](https://github.com/mfn) in https://github.com/laravel/framework/pull/60472
+* [12.x] Ability to refresh cache locks by [@bytestream](https://github.com/bytestream) in https://github.com/laravel/framework/pull/58349
+* [12.x] Guard JsonSchema deserializer against unbounded $ref expansion by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/60524
+* [12.x] Fix Postgres whereDate/whereTime crash when column is Expression by [@irabbi360](https://github.com/irabbi360) in https://github.com/laravel/framework/pull/60540
+* [12.x] Pop managed queue jobs from the cloud-agent instead of SQS by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/60660
+* [12.x] Terminate default style value with a semicolon in ComponentAttributeBag::merge() by [@Amirhf1](https://github.com/Amirhf1) in https://github.com/laravel/framework/pull/60665
+
+## [v12.62.0](https://github.com/laravel/framework/compare/v12.61.1...v12.62.0) - 2026-06-09
+
+* [12.x] Add JSON Schema array deserializer by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/60387
+* [12.x] Skip pg_collation lookup in compileColumns() on PostgreSQL servers before 9.1 by [@fissible](https://github.com/fissible) in https://github.com/laravel/framework/pull/60400
+* [12.x] Add multi-type union support to Illuminate JsonSchema by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/60462
+
+## [v12.61.1](https://github.com/laravel/framework/compare/v12.61.0...v12.61.1) - 2026-06-04
+
+* [12.x] Preserve empty HTTP attach contents by [@GrahamCampbell](https://github.com/GrahamCampbell) in https://github.com/laravel/framework/pull/60291
+* Fix [@params](https://github.com/params) typo in Fluent and MessageBag toPrettyJson() docblocks by [@Amirhf1](https://github.com/Amirhf1) in https://github.com/laravel/framework/pull/60313
+* [12.x] Fix regex typo in Env::addVariableToEnvContents that prevented quotin… by [@Amirhf1](https://github.com/Amirhf1) in https://github.com/laravel/framework/pull/60312
+* [12.x] Fix Number::trim() returning null for INF and NAN values by [@Amirhf1](https://github.com/Amirhf1) in https://github.com/laravel/framework/pull/60322
+* [12.x] Fix FIFO queue name normalization in Cloud managed queues by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/60316
+* [12.x] Fix Number::pairs() infinite loop when $by is zero or negative by [@Amirhf1](https://github.com/Amirhf1) in https://github.com/laravel/framework/pull/60324
+* [12.x] Ensure path seperators aren't encoded in LocalFilesystemAdapter by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/60350
+* [12.x] Ensure `config` is bound before trying to log deprecation notice by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/60376
+
+## [v12.61.0](https://github.com/laravel/framework/compare/v12.60.2...v12.61.0) - 2026-05-26
+
+* [12.x] Accept Symfony's new control-characters exception message in mailer test by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/60203
+* [12.x] Fix queue:failed command to show real class name by [@clementmas](https://github.com/clementmas) in https://github.com/laravel/framework/pull/60279
+* [12.x] Throw ManagedQueueNotFoundException when a managed queue is missing by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/60276
+
+## [v12.60.2](https://github.com/laravel/framework/compare/v12.60.1...v12.60.2) - 2026-05-20
+
+* [12.x] Boot managed queues before service providers boot by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/60199
+
+## [v12.60.1](https://github.com/laravel/framework/compare/v12.60.0...v12.60.1) - 2026-05-19
+
+* [12.x] Rename X-Request-ID header to Cloud-Request-ID by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/60189
+
+## [v12.60.0](https://github.com/laravel/framework/compare/v12.59.0...v12.60.0) - 2026-05-19
+
+* [12.x] Fix Number::fileSize() handling of negative byte values by [@Amirhf1](https://github.com/Amirhf1) in https://github.com/laravel/framework/pull/60147
+* [12.x] Remove stale PHPStan ignore comments from type tests by [@jradtilbrook](https://github.com/jradtilbrook) in https://github.com/laravel/framework/pull/60167
+* [12.x] Output cloud request ID in logs by [@jradtilbrook](https://github.com/jradtilbrook) in https://github.com/laravel/framework/pull/60166
+* [12.x] Dedicated Cloud Queue by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/60181
+
+## [v12.59.0](https://github.com/laravel/framework/compare/v12.58.0...v12.59.0) - 2026-05-14
+
+* [12.x] Disable pausing on managed queue workers by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/59871
+* [12.x] Fix infinite recursion when defining model scope with attribute as private by [@noefleury](https://github.com/noefleury) in https://github.com/laravel/framework/pull/59958
+* [12.x] Fix infinite recursion when middleware group referencing itself by [@noefleury](https://github.com/noefleury) in https://github.com/laravel/framework/pull/60002
+* [12.x] Backport #60000 to 12.x by [@iWader](https://github.com/iWader) in https://github.com/laravel/framework/pull/60006
+* [12.x] Narrow attachment url scheme by [@benbjurstrom](https://github.com/benbjurstrom) in https://github.com/laravel/framework/pull/60035
+* [12.x] backport #60045 to 12.x by [@levikl](https://github.com/levikl) in https://github.com/laravel/framework/pull/60052
+* [12.x] Back port cloud queues by [@timacdonald](https://github.com/timacdonald) in https://github.com/laravel/framework/pull/60122
+
+## [v12.58.0](https://github.com/laravel/framework/compare/v12.57.0...v12.58.0) - 2026-04-26
+
+* [12.x] Memoize credentials in SqsConnector by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/59867
+
+## [v12.57.0](https://github.com/laravel/framework/compare/v12.56.0...v12.57.0) - 2026-04-22
+
+* Preserve types on partialMock() and spy() by [@AJenbo](https://github.com/AJenbo) in https://github.com/laravel/framework/pull/59384
+* Fix missing UnitEnum support in ModelNotFoundException by [@jtheuerkauf](https://github.com/jtheuerkauf) in https://github.com/laravel/framework/pull/59423
+* [12.x] Fix macros with static closures by [@FeBe95](https://github.com/FeBe95) in https://github.com/laravel/framework/pull/59449
+* Correct Storage::fake() return type by [@AJenbo](https://github.com/AJenbo) in https://github.com/laravel/framework/pull/59469
+* [12.x] Fix callable type for freezeTime, freezeSecond, and travelTo by [@nbayramberdiyev](https://github.com/nbayramberdiyev) in https://github.com/laravel/framework/pull/59466
+* [12.x] Support string abstract in mock/partialMock/spy PHPDoc by [@kayw-geek](https://github.com/kayw-geek) in https://github.com/laravel/framework/pull/59477
+* Document thrown exceptions in FilesystemAdapter by [@AJenbo](https://github.com/AJenbo) in https://github.com/laravel/framework/pull/59534
+* Hint \Redis `@mixin` on Connection by [@AJenbo](https://github.com/AJenbo) in https://github.com/laravel/framework/pull/59532
+* [12.x] Use PDO subclass polyfill by [@jnoordsij](https://github.com/jnoordsij) in https://github.com/laravel/framework/pull/59640
+* [12.x] Fix infinite rate limiter TTL on custom increments by [@paulandroshchuk](https://github.com/paulandroshchuk) in https://github.com/laravel/framework/pull/59693
+* [12.x] Support named credential providers for SQS queue connections by [@kieranbrown](https://github.com/kieranbrown) in https://github.com/laravel/framework/pull/59754
+* [12.x] Prevent array to string conversion in signature validation by [@alies-dev](https://github.com/alies-dev) in https://github.com/laravel/framework/pull/59778
 
 ## [v12.56.0](https://github.com/laravel/framework/compare/v12.55.1...v12.56.0) - 2026-03-26
 

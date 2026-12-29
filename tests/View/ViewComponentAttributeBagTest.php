@@ -2,6 +2,9 @@
 
 namespace Illuminate\Tests\View;
 
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Stringable;
 use Illuminate\View\ComponentAttributeBag;
 use PHPUnit\Framework\TestCase;
 
@@ -116,6 +119,25 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame('id="my-id"', (string) $bag->except(['class', 'name']));
         $this->assertSame('class="font-bold" name="test" id="my-id"', (string) $bag->except('missing'));
         $this->assertSame('class="font-bold" id="my-id"', (string) $bag->except(['name', 'missing']));
+    }
+
+    public function testMergeTerminatesDefaultStyleWithSemicolon()
+    {
+        $bag = new ComponentAttributeBag(['style' => 'color: blue']);
+
+        // The default style value is not terminated with a semicolon, so one
+        // should be added to keep the resulting declaration list valid.
+        $this->assertSame('style="font-weight: bold; color: blue;"', (string) $bag->merge(['style' => 'font-weight: bold']));
+
+        $bag = new ComponentAttributeBag(['style' => 'color: blue']);
+
+        // A default style value that already ends with a semicolon must not gain a second one.
+        $this->assertSame('style="font-weight: bold; color: blue;"', (string) $bag->merge(['style' => 'font-weight: bold;']));
+
+        // When no default style is provided the existing value should be returned untouched.
+        $bag = new ComponentAttributeBag(['style' => 'color: blue']);
+
+        $this->assertSame('style="color: blue;"', (string) $bag->merge([]));
     }
 
     public function testAttributeRetrievalUsingDotNotation()
@@ -414,5 +436,56 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertFalse($bag->exists('missing'));
         $this->assertTrue($bag->exists(['name']));
         $this->assertFalse($bag->exists(['missing']));
+    }
+
+    public function testStringableAttributesAreEscaped()
+    {
+        $xssPayload = 'x" onmouseover=alert(1) data-x="';
+
+        // Plain strings are escaped
+        $bag = new ComponentAttributeBag();
+        $bag = $bag->merge(['title' => $xssPayload]);
+        $this->assertSame('title="x&quot; onmouseover=alert(1) data-x=&quot;"', (string) $bag);
+
+        // Stringable objects should also be escaped
+        $bag = new ComponentAttributeBag();
+        $bag = $bag->merge(['title' => new Stringable($xssPayload)]);
+        $this->assertSame('title="x&quot; onmouseover=alert(1) data-x=&quot;"', (string) $bag);
+    }
+
+    public function testHtmlableAttributesAreNotEscaped()
+    {
+        // Htmlable objects should not be escaped
+        $bag = new ComponentAttributeBag();
+        $bag = $bag->merge(['title' => new HtmlString('<em>safe</em>')]);
+        $this->assertSame('title="<em>safe</em>"', (string) $bag);
+    }
+
+    public function testStringableAttributesInPrependsAreEscaped()
+    {
+        $xssPayload = 'x" onmouseover=alert(1) data-x="';
+
+        $bag = new ComponentAttributeBag(['class' => 'bar']);
+        $bag = $bag->merge(['class' => $bag->prepends(new Stringable($xssPayload))]);
+        $this->assertStringContainsString('x&quot; onmouseover=alert(1) data-x=&quot;', (string) $bag);
+    }
+
+    public function testPrependsAreEscapedWhenAttributeIsNotPresent()
+    {
+        $xssPayload = 'x" onmouseover=alert(1) data-x="';
+
+        $bag = new ComponentAttributeBag();
+        $this->assertSame('class="x&quot; onmouseover=alert(1) data-x=&quot;"', (string) $bag->merge(['class' => $bag->prepends($xssPayload)]));
+        $this->assertSame('data-foo="x&quot; onmouseover=alert(1) data-x=&quot;"', (string) $bag->merge(['data-foo' => $bag->prepends($xssPayload)]));
+        $this->assertSame('data-foo="x&quot; onmouseover=alert(1) data-x=&quot;"', (string) $bag->merge(['data-foo' => $bag->prepends(new Stringable($xssPayload))]));
+        $this->assertSame('data-foo="<em>safe</em>"', (string) $bag->merge(['data-foo' => $bag->prepends(new HtmlString('<em>safe</em>'))]));
+        $this->assertSame('data-foo="<em>raw</em>"', (string) $bag->merge(['data-foo' => $bag->prepends('<em>raw</em>')], false));
+    }
+
+    public function testHtmlableAttributesInPrependsAreNotEscaped()
+    {
+        $bag = new ComponentAttributeBag(['class' => 'bar']);
+        $bag = $bag->merge(['class' => $bag->prepends(new HtmlString('<em>safe</em>'))]);
+        $this->assertStringContainsString('<em>safe</em>', (string) $bag);
     }
 }
